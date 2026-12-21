@@ -8,7 +8,7 @@ Stable tag: 0.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Loads the Command Palette, media modal, code editor, update scripts and media player only when you use them, and trims the admin CSS bundle to the stylesheets each screen needs. Classic admin screens load much faster.
+Loads the Command Palette, media modal, code editor, update scripts and media player only when used, and trims unused admin CSS.
 
 == Description ==
 
@@ -36,9 +36,7 @@ The same trick is applied a seventh time to the comment Reply editor on the Dash
 
 The same trick is applied an eighth time to Quick Edit on the Posts and Pages lists. Those screens load the inline editor and its tag-suggestion scripts, about 20 KB, for a Quick Edit link that is only used on click, and for Bulk Edit. This plugin holds them back until a Quick Edit link is first clicked, or Bulk Edit is applied with the Edit bulk action, then loads them and opens the editor. Like the other deferrals, this runs on every version.
 
-And a ninth, smaller fix: Writing Settings loads the user profile scripts, about 9 KB, for no reason. That screen has no profile or password field anywhere, so the plugin simply stops loading them there. On the profile page the same scripts are legitimately needed and are left alone.
-
-And a tenth: the admin CSS bundle. WordPress concatenates every admin stylesheet into one load-styles.php request, and the list comes from the wp-admin umbrella handle, which pulls in one stylesheet per screen on every admin page. Most screens load stylesheets for screens they never show. This plugin removes the per-screen stylesheets from the umbrella and re-enqueues each one only on the screen that needs it, so the shared bundle shrinks from about 426 KB to about 251 KB. The shared URL stays shared: the screens that share it, the Posts and Pages lists, Comments, Users, Plugins, Tools, Export, Import and the settings screens, all strip the same set, so they keep one cache entry. The list-tables stylesheet stays in the bundle everywhere, since it is what holds that shared URL together; it goes only on the post editor and the Customizer, which have their own URL and do not use it. A plugin that enqueues a style depending on a trimmed stylesheet gets it back through the dependency walk at print time, so plugin UIs that genuinely need one of these stylesheets keep working.
+And a ninth: the admin CSS bundle. WordPress concatenates every admin stylesheet into one load-styles.php request, and the list comes from the wp-admin umbrella handle, which pulls in one stylesheet per screen on every admin page. Most screens load stylesheets for screens they never show. This plugin removes the per-screen stylesheets from the umbrella and re-enqueues each one only on the screen that needs it, so the shared bundle shrinks from about 426 KB to about 251 KB. The shared URL stays shared: the screens that share it, the Posts and Pages lists, Comments, Users, Plugins, Tools, Export, Import and the settings screens, all strip the same set, so they keep one cache entry. The list-tables stylesheet stays in the bundle everywhere, since it is what holds that shared URL together; it goes only on the post editor and the Customizer, which have their own URL and do not use it. A plugin that enqueues a style depending on a trimmed stylesheet gets it back through the dependency walk at print time, so plugin UIs that genuinely need one of these stylesheets keep working.
 
 There are no settings. Activate it and every classic admin screen gets faster.
 
@@ -101,6 +99,10 @@ Measured on WordPress 7.2-beta4 (see the article this plugin is based on): Setti
 Stylesheet bundle only (load-styles.php, minified KB): Dashboard 421 to 304 (28% smaller), Posts list 416 to 245 (41%), Settings > General 416 to 267 (36%), Media library 451 to 316 (30%), Post editor 1183 to 1028 (13%), Customizer 470 to 327 (30%). Gzipped, each of those screens saves 21 to 31 KB on the wire. The Posts list number is the shared bundle, so the Posts and Pages lists, Comments, Users, Plugins, Tools, Export, Import and settings screens all share it.
 
 == Changelog ==
+
+= Unreleased =
+* Fixed: saving Writing Settings no longer empties the Post via email password. The plugin dropped the user profile scripts there, but the password field needs them to fill in the saved password, keep it masked and toggle visibility.
+* Fixed: Plugin Check findings. The Tested up to header stays in the readme only, translated strings pass a text domain (the admin bar button keeps core's strings, so core's translations still apply), the user agent is unslashed and sanitized, deferred asset templates keep a PHPCS ignore because WordPress prints that markup, and the short description is under 150 characters.
 
 = 0.5.4 =
 * Changed: the Command Palette assets are now prefetched on idle instead of loaded on idle, matching WordPress core (PR #15871). Prefetching downloads the assets into the browser cache without parsing or running them, so the first open only parses them from cache (about 100 to 250 ms) and page views where the palette is never opened no longer parse and run about 5 MB of JavaScript in the background. Turn it off with the la_prefetch_palette_on_idle filter.

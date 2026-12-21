@@ -6,7 +6,6 @@
  * Version:           0.5.4
  * Requires at least: 6.9
  * Requires PHP:      7.4
- * Tested up to:      7.1
  * Author:            Joost de Valk
  * Author URI:        https://joost.blog
  * License:           GPLv2 or later
@@ -160,17 +159,6 @@ function la_init() {
 	add_action( 'admin_print_footer_scripts', 'la_print_quick_edit_assets_template', 21 );
 
 	/*
-	 * Writing Settings loads the user profile scripts for nothing:
-	 * options-writing.php enqueues user-profile (and with it
-	 * password-strength-meter) even though the page has no profile or
-	 * password field anywhere. Those two scripts are simply not enqueued
-	 * there. The enqueue happens while the page file loads, after
-	 * admin_enqueue_scripts, so this runs on admin_print_scripts, before
-	 * the head prints.
-	 */
-	add_action( 'admin_print_scripts', 'la_maybe_drop_writing_profile_assets', 1 );
-
-	/*
 	 * The admin CSS bundle is the same shape of win, but the fix is
 	 * different: WordPress concatenates every admin stylesheet into one
 	 * load-styles.php request, and the list comes from the wp-admin
@@ -306,7 +294,7 @@ function la_enqueue_command_palette_loader() {
 						$menu_commands[] = array(
 							'label' => sprintf(
 								/* translators: 1: Menu label, 2: Submenu label. */
-								__( '%1$s > %2$s' ),
+								__( '%1$s > %2$s', 'lazy-admin' ),
 								$menu_label,
 								$submenu_label
 							),
@@ -393,6 +381,8 @@ function la_print_command_palette_assets_template() {
 	$scripts->do_items( $palette_scripts );
 	$assets = ob_get_clean();
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"wp-command-palette-assets\">\n%s</template>\n", $assets );
 }
 
@@ -431,18 +421,20 @@ function la_admin_bar_command_palette_menu( WP_Admin_Bar $wp_admin_bar ): void {
 	}
 
 	$shortcut_labels = array(
-		'appleOS' => _x( '⌘K', 'keyboard shortcut to open the command palette' ),
-		'default' => _x( 'Ctrl+K', 'keyboard shortcut to open the command palette' ),
+		'appleOS' => _x( '⌘K', 'keyboard shortcut to open the command palette', 'default' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Core's string, so core's translations are used.
+		'default' => _x( 'Ctrl+K', 'keyboard shortcut to open the command palette', 'default' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Core's string, so core's translations are used.
 	);
 	$apple_pattern   = 'Macintosh|Mac OS X|Mac_PowerPC';
-	$is_apple_os     = (bool) preg_match( "/{$apple_pattern}/i", $_SERVER['HTTP_USER_AGENT'] ?? '' );
+	$user_agent      = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+	$is_apple_os     = (bool) preg_match( "/{$apple_pattern}/i", $user_agent );
 	$shortcut_label  = $is_apple_os ? $shortcut_labels['appleOS'] : $shortcut_labels['default'];
 	$title           = sprintf(
 		'<span class="ab-label"><kbd>%s</kbd><span class="screen-reader-text"> %s</span></span>',
 		$shortcut_label,
 		/* translators: Hidden accessibility text. */
-		__( 'Open command palette' ),
+		__( 'Open command palette', 'default' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Core's string, so core's translations are used.
 	);
+
 	/*
 	 * Detect Apple OS via JavaScript for sites behind a CDN blocking the UA header.
 	 *
@@ -732,6 +724,8 @@ function la_print_media_assets_template() {
 		return;
 	}
 
+	// The template holds script, style, and media template markup printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-media-assets\">\n%s</template>\n", $assets );
 }
 
@@ -816,6 +810,8 @@ function la_print_codemirror_assets_template() {
 		return;
 	}
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-codemirror-assets\">\n%s</template>\n", $assets );
 }
 
@@ -938,6 +934,8 @@ function la_print_customizer_media_assets_template() {
 		return;
 	}
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-customizer-media-assets\">\n%s</template>\n", $assets );
 }
 
@@ -1052,6 +1050,8 @@ function la_print_updates_assets_template() {
 		return;
 	}
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-updates-assets\">\n%s</template>\n", $assets );
 }
 
@@ -1194,6 +1194,8 @@ function la_print_mediaelement_assets_template() {
 		return;
 	}
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-mediaelement-assets\">\n%s</template>\n", $assets );
 }
 
@@ -1322,6 +1324,8 @@ function la_print_reply_editor_assets_template() {
 		return;
 	}
 
+	// The template holds script and style tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-reply-editor-assets\">\n%s</template>\n", $assets );
 }
 
@@ -1416,29 +1420,9 @@ function la_print_quick_edit_assets_template() {
 		return;
 	}
 
+	// The template holds script tags printed by WordPress itself.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	printf( "<template id=\"la-quick-edit-assets\">\n%s</template>\n", $assets );
-}
-
-/**
- * Drops the user profile scripts from Writing Settings.
- *
- * options-writing.php enqueues user-profile (and with it
- * password-strength-meter) even though the page has no profile or password
- * field anywhere; it looks like a leftover in core. Nothing on the page
- * uses either script, so they are simply not enqueued there. On
- * profile.php the same scripts are legitimately needed and are left
- * alone. There is no loader and no template: the scripts are never used
- * on this screen.
- */
-function la_maybe_drop_writing_profile_assets() {
-	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-	if ( ! $screen || 'options-writing' !== $screen->id ) {
-		return;
-	}
-
-	wp_dequeue_script( 'user-profile' );
-	wp_dequeue_script( 'password-strength-meter' );
 }
 
 /**

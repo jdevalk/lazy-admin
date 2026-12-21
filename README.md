@@ -29,7 +29,6 @@ Gzipped, the same screens save about 1.0 to 1.2 MB each on the wire, except the 
 | Media modal stack | Customizer | A media control's button is used | About 400 KB |
 | Reply editor | Dashboard, Comments | A Reply button is used | About 50 KB |
 | Quick Edit | Posts and Pages lists | A Quick Edit link is clicked, or Bulk Edit with Edit | About 20 KB |
-| User profile scripts | Writing Settings | Never; the page has no profile or password field, so they are not loaded there at all | About 9 KB |
 | Admin CSS bundle | Every admin screen | Always; the per-screen stylesheets are removed from the shared bundle and re-enqueued only on the screen that needs them | About 175 KB of the shared bundle |
 
 Everything still works exactly as before. The first use loads the scripts first, so it takes a moment longer; after that it works instantly. If you never use a feature, its scripts never load. The admin still looks the same: the CSS trim only removes stylesheets for screens you are not on.
@@ -94,5 +93,3 @@ No build step. The loader in `assets/js/command-palette-loader.js` is copied ver
 - `quick-edit-loader.js` for the inline editor, waiting for its jQuery ready setup before the re-dispatched click opens the editor.
 
 The CSS trim needs no loader: the per-screen stylesheets are removed from the `wp-admin` umbrella's dependency list, and re-enqueued directly on the screens that need them.
-
-The Writing Settings fix needs no loader: the two scripts are simply not enqueued there.
